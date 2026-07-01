@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16
+    container_name: hotel-billing-postgres
+    environment:
+      POSTGRES_DB: hotel_billing
+      POSTGRES_USER: hotel
+      POSTGRES_PASSWORD: hotel
+    ports:
+      - "5432:5432"
+    volumes:
+      - hotel_billing_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+volumes:
+  hotel_billing_data:
