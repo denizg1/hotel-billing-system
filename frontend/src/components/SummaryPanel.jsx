@@ -1,5 +1,5 @@
 import { LogOut, Pencil, ReceiptText, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function SummaryPanel({
   summary,
@@ -13,6 +13,19 @@ export default function SummaryPanel({
   const [paymentMethod, setPaymentMethod] = useState("CARD");
   const [operatorNo, setOperatorNo] = useState("");
   const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    setOperatorNo("");
+    setPassword("");
+    setPaymentMethod("CARD");
+  }, [summary?.stayId]);
+
+  async function handleCheckout() {
+    const payload = { paymentMethod, operatorNo, password };
+    setOperatorNo("");
+    setPassword("");
+    await onCheckout(payload);
+  }
 
   if (!summary) {
     return (
@@ -131,7 +144,7 @@ export default function SummaryPanel({
         <button
           className="danger-button"
           type="button"
-          onClick={() => onCheckout({ paymentMethod, operatorNo, password })}
+          onClick={handleCheckout}
           disabled={checkingOut || !operatorNo || !password}
         >
           <LogOut size={18} />

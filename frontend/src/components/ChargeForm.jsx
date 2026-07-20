@@ -39,12 +39,19 @@ export default function ChargeForm({ activeStays, onCreated, onMessage }) {
         ...form,
         amount: Number(form.amount)
       });
-      setForm((current) => ({ ...current, description: "", amount: "" }));
+      setForm((current) => ({
+        ...current,
+        description: "",
+        amount: "",
+        operatorNo: "",
+        password: ""
+      }));
       onMessage(`${created.serviceName} harcaması eklendi`);
       onCreated();
     } catch (error) {
       onMessage(error.message);
     } finally {
+      setForm((current) => ({ ...current, operatorNo: "", password: "" }));
       setSaving(false);
     }
   }

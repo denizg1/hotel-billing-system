@@ -20,10 +20,16 @@ export default function AuthorizationModal({ request, onClose, onAuthorize }) {
     event.preventDefault();
     if (!isAuthorized(operatorNo, password)) {
       setError("Yetkili no veya şifre hatalı");
+      setOperatorNo("");
+      setPassword("");
       return;
     }
 
-    onAuthorize({ operatorNo, password });
+    const credentials = { operatorNo, password };
+    setOperatorNo("");
+    setPassword("");
+    setError("");
+    onAuthorize(credentials);
   }
 
   return (
