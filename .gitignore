@@ -3,4 +3,13 @@ frontend/dist/
 backend/target/
 .DS_Store
 *.log
+
+# Environment and local secret files
 .env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+**/application-local.yml
+**/application-*.local.yml
