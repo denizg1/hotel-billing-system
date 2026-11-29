@@ -19,3 +19,8 @@ spring:
 logging:
   level:
     org.hibernate.SQL: warn
+
+operator:
+  bootstrap:
+    number: ${OPERATOR_BOOTSTRAP_NO:0000}
+    password: ${OPERATOR_BOOTSTRAP_PASSWORD:0000}

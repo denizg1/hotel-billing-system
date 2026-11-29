@@ -13,6 +13,7 @@ public record CheckoutResponse(
     BigDecimal taxAmount,
     BigDecimal totalAmount,
     String paymentMethod,
-    LocalDateTime createdAt
+    LocalDateTime createdAt,
+    String currency
 ) {
 }

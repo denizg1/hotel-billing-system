@@ -13,8 +13,10 @@ import StayInfoPanel from "./components/StayInfoPanel.jsx";
 import StayEditModal from "./components/StayEditModal.jsx";
 import SummaryPanel from "./components/SummaryPanel.jsx";
 import { api } from "./services/api.js";
+import { useLanguage } from "./i18n.jsx";
 
 export default function App() {
+  const { language, setLanguage, t, money } = useLanguage();
   const [rooms, setRooms] = useState([]);
   const [stays, setStays] = useState([]);
   const [previousStays, setPreviousStays] = useState([]);
@@ -23,6 +25,7 @@ export default function App() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [checkingOut, setCheckingOut] = useState(false);
+  const [checkInCurrency, setCheckInCurrency] = useState("EUR");
   const [view, setView] = useState("active");
   const [editingStay, setEditingStay] = useState(null);
   const [editingCharge, setEditingCharge] = useState(null);
@@ -64,7 +67,7 @@ export default function App() {
       const failedRequest = [roomResult, stayResult, previousStayResult]
         .find((result) => result.status === "rejected");
       if (failedRequest) {
-        setMessage(failedRequest.reason?.message ?? "Bazı veriler yüklenemedi");
+        setMessage(failedRequest.reason?.message ?? t("Bazı veriler yüklenemedi"));
       }
     } catch (error) {
       setMessage(error.message);
@@ -87,7 +90,7 @@ export default function App() {
     setCheckingOut(true);
     try {
       const invoice = await api.checkout(selectedStayId, payload);
-      setMessage(`Fatura #${invoice.invoiceId} oluşturuldu: ${formatMoney(invoice.totalAmount)} TL`);
+      setMessage(language === "en" ? `Invoice #${invoice.invoiceId} created: ${money(invoice.totalAmount, invoice.currency)}` : `Fatura #${invoice.invoiceId} oluşturuldu: ${money(invoice.totalAmount, invoice.currency)}`);
       await loadDashboard(null);
     } catch (error) {
       setMessage(error.message);
@@ -102,7 +105,7 @@ export default function App() {
         ...payload,
         ...(stay.credentials ?? {})
       });
-      setMessage("Konaklama güncellendi");
+      setMessage(t("Konaklama güncellendi"));
       setEditingStay(null);
       await loadDashboard(selectedStayId);
       if (historySummary?.stayId === stay.stayId) {
@@ -117,7 +120,7 @@ export default function App() {
   async function deleteStay(stay, credentials) {
     try {
       await api.deleteStay(stay.stayId, credentials);
-      setMessage("Konaklama silindi");
+      setMessage(t("Konaklama silindi"));
       if (historySummary?.stayId === stay.stayId) {
         setHistorySummary(null);
       }
@@ -137,23 +140,23 @@ export default function App() {
   }
 
   function authorizeEditStay(stay) {
-    requestAuthorization("Düzenlemek istiyor musunuz?", (credentials) =>
+    requestAuthorization(t("Düzenlemek istiyor musunuz?"), (credentials) =>
       setEditingStay({ ...stay, credentials })
     );
   }
 
   function authorizeDeleteStay(stay) {
-    requestAuthorization("Silmek istiyor musunuz?", (credentials) => deleteStay(stay, credentials));
+    requestAuthorization(t("Silmek istiyor musunuz?"), (credentials) => deleteStay(stay, credentials));
   }
 
   function authorizeEditCharge(charge, stayId = selectedStayId) {
-    requestAuthorization("Düzenlemek istiyor musunuz?", (credentials) =>
+    requestAuthorization(t("Düzenlemek istiyor musunuz?"), (credentials) =>
       editCharge(charge, stayId, credentials)
     );
   }
 
   function authorizeDeleteCharge(charge) {
-    requestAuthorization("Silmek istiyor musunuz?", (credentials) => deleteCharge(charge, credentials));
+    requestAuthorization(t("Silmek istiyor musunuz?"), (credentials) => deleteCharge(charge, credentials));
   }
 
   function completeAuthorization(credentials) {
@@ -168,7 +171,7 @@ export default function App() {
         ...payload,
         ...(charge.credentials ?? {})
       });
-      setMessage("Harcama güncellendi");
+      setMessage(t("Harcama güncellendi"));
       setEditingCharge(null);
       await loadDashboard(selectedStayId);
       if (historySummary?.stayId === charge.stayId) {
@@ -183,7 +186,7 @@ export default function App() {
   async function deleteCharge(charge, credentials) {
     try {
       await api.deleteCharge(charge.id, credentials);
-      setMessage("Harcama silindi");
+      setMessage(t("Harcama silindi"));
       await loadDashboard(selectedStayId);
       if (historySummary?.stayId === charge.stayId) {
         setHistorySummary(await api.getStaySummary(charge.stayId));
@@ -237,26 +240,30 @@ export default function App() {
       <header className="topbar">
         <div>
           <h1>Hotel Billing</h1>
-          <p>Konaklama bazlı kart okutma ve checkout yönetimi</p>
+          <p>{t("Konaklama bazlı kart okutma ve checkout yönetimi")}</p>
         </div>
         <div className="topbar-actions">
+          <div className="language-switch" role="group" aria-label="Language / Dil">
+            <button className={language === "tr" ? "active" : ""} type="button" aria-pressed={language === "tr"} onClick={() => setLanguage("tr")}>Türkçe</button>
+            <button className={language === "en" ? "active" : ""} type="button" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>English</button>
+          </div>
           {view === "active" ? (
             <button className="secondary-button" type="button" onClick={() => setView("history")}>
               <History size={18} />
-              Geçmiş Konaklamalar
+              {t("Geçmiş Konaklamalar")}
             </button>
           ) : (
             <button className="secondary-button" type="button" onClick={() => setView("active")}>
               <BedDouble size={18} />
-              Aktif Konaklamalar
+              {t("Aktif Konaklamalar")}
             </button>
           )}
           <div className="status-pill">
             {loading
-              ? "Yükleniyor"
+              ? t("Yükleniyor")
               : view === "active"
-                ? `${stays.length} aktif konaklama`
-                : `${previousStays.length} geçmiş konaklama`}
+                ? `${stays.length} ${t("aktif konaklama")}`
+                : `${previousStays.length} ${t("geçmiş konaklama")}`}
           </div>
         </div>
       </header>
@@ -272,11 +279,14 @@ export default function App() {
           <aside className="side-stack">
             <CheckInForm
               rooms={rooms}
+              currency={checkInCurrency}
+              onCurrencyChange={setCheckInCurrency}
               onMessage={setMessage}
               onCreated={() => loadDashboard(null)}
             />
             <ChargeForm
               activeStays={stays}
+              draftCurrency={checkInCurrency}
               onMessage={setMessage}
               onCreated={() => loadDashboard(selectedStayId)}
             />
@@ -312,16 +322,16 @@ export default function App() {
           <div className="history-actions">
             <button className="secondary-button" type="button" onClick={() => openAuditLogs("DELETE")}>
               <Trash2 size={18} />
-              Silinenler
+              {t("Silinenler")}
             </button>
             <button className="secondary-button" type="button" onClick={() => openAuditLogs("UPDATE")}>
               <Pencil size={18} />
-              Düzeltmeler
+              {t("Düzeltmeler")}
             </button>
           </div>
           {auditMode ? (
             <AuditLogPanel
-              title={auditMode === "DELETE" ? "Silinenler" : "Düzeltmeler"}
+              title={auditMode === "DELETE" ? t("Silinenler") : t("Düzeltmeler")}
               logs={auditLogs}
               loading={auditLoading}
               onClose={closeAuditLogs}
@@ -366,16 +376,12 @@ export default function App() {
       />
       <ChargeEditModal
         charge={editingCharge}
+        currency={historySummary && editingCharge?.stayId === historySummary.stayId
+          ? historySummary.currency
+          : summary?.currency ?? "TRY"}
         onClose={() => setEditingCharge(null)}
         onSave={saveCharge}
       />
     </main>
   );
-}
-
-function formatMoney(value) {
-  return Number(value ?? 0).toLocaleString("tr-TR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
 }

@@ -1,8 +1,10 @@
 import { Check, Sparkles } from "lucide-react";
 import { useMemo } from "react";
 import { api } from "../services/api.js";
+import { useLanguage } from "../i18n.jsx";
 
 export default function RoomStatusPanel({ rooms, onChanged, onMessage }) {
+  const { language, t } = useLanguage();
   const floors = useMemo(() => {
     const grouped = new Map();
     rooms.forEach((room) => {
@@ -23,7 +25,7 @@ export default function RoomStatusPanel({ rooms, onChanged, onMessage }) {
   async function markAvailable(room) {
     try {
       await api.markRoomAvailable(room.id);
-      onMessage(`Oda ${room.roomNumber} müsait olarak işaretlendi`);
+      onMessage(language === "en" ? `Room ${room.roomNumber} marked available` : `Oda ${room.roomNumber} müsait olarak işaretlendi`);
       onChanged();
     } catch (error) {
       onMessage(error.message);
@@ -33,7 +35,7 @@ export default function RoomStatusPanel({ rooms, onChanged, onMessage }) {
   return (
     <section className="panel">
       <div className="panel-header">
-        <h2>Oda Durumu</h2>
+        <h2>{t("Oda Durumu")}</h2>
       </div>
       <div className="room-list">
         {floors.map(({ floor, rooms: floorRooms }) => (
@@ -41,17 +43,17 @@ export default function RoomStatusPanel({ rooms, onChanged, onMessage }) {
             <span className="room-floor-label">{floor}</span>
             <div className="room-floor-rooms">
               {floorRooms.map((room) => (
-                <div className="room-row" data-status={room.status} key={room.id} title={statusLabel(room.status)}>
+                <div className="room-row" data-status={room.status} key={room.id} title={statusLabel(room.status, t)}>
                   <span>
                     <strong>{room.roomNumber}</strong>
-                    <small>{statusLabel(room.status)}</small>
+                    <small>{statusLabel(room.status, t)}</small>
                   </span>
                   {room.status === "CLEANING" ? (
                     <button
                       className="icon-button"
                       type="button"
                       onClick={() => markAvailable(room)}
-                      title="Müsait yap"
+                      title={t("Müsait yap")}
                     >
                       <Check size={14} />
                     </button>
@@ -68,10 +70,10 @@ export default function RoomStatusPanel({ rooms, onChanged, onMessage }) {
   );
 }
 
-function statusLabel(status) {
-  if (status === "AVAILABLE") return "Müsait";
-  if (status === "OCCUPIED") return "Dolu";
-  if (status === "CLEANING") return "Temizlikte";
+function statusLabel(status, t) {
+  if (status === "AVAILABLE") return t("Müsait");
+  if (status === "OCCUPIED") return t("Dolu");
+  if (status === "CLEANING") return t("Temizlikte");
   return status;
 }
 

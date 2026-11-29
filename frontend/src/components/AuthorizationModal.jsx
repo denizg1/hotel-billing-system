@@ -1,10 +1,14 @@
 import { ShieldCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useLanguage } from "../i18n.jsx";
+import { api } from "../services/api.js";
 
 export default function AuthorizationModal({ request, onClose, onAuthorize }) {
+  const { t } = useLanguage();
   const [operatorNo, setOperatorNo] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [verifying, setVerifying] = useState(false);
 
   useEffect(() => {
     if (request) {
@@ -16,67 +20,67 @@ export default function AuthorizationModal({ request, onClose, onAuthorize }) {
 
   if (!request) return null;
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
-    if (!isAuthorized(operatorNo, password)) {
-      setError("Yetkili no veya şifre hatalı");
+    const credentials = { operatorNo, password };
+    setVerifying(true);
+    try {
+      await api.verifyOperator(credentials);
       setOperatorNo("");
       setPassword("");
-      return;
+      setError("");
+      onAuthorize(credentials);
+    } catch (verificationError) {
+      setError(verificationError.message);
+      setPassword("");
+    } finally {
+      setVerifying(false);
     }
-
-    const credentials = { operatorNo, password };
-    setOperatorNo("");
-    setPassword("");
-    setError("");
-    onAuthorize(credentials);
   }
 
   return (
     <div className="modal-backdrop">
       <section className="modal">
         <div className="panel-header">
-          <h2>Yetkilendirme</h2>
-          <button className="icon-button" type="button" onClick={onClose} title="Kapat">
+          <h2>{t("Yetkilendirme")}</h2>
+          <button className="icon-button" type="button" onClick={onClose} title={t("Kapat")}>
             <X size={18} />
           </button>
         </div>
         <form className="form-stack" onSubmit={submit}>
           <p className="auth-question">{request.message}</p>
           <label>
-            Yetkili No
+            {t("Yetkili No")}
             <input
               autoFocus
               value={operatorNo}
               onChange={(event) => setOperatorNo(event.target.value)}
-              placeholder="Yetkili no: 0000"
+              placeholder={t("Yetkili no: 0000")}
+              required
             />
           </label>
           <label>
-            Şifre
+            {t("Şifre")}
             <input
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="Şifre: 0000"
+              placeholder={t("Şifre: 0000")}
+              required
             />
           </label>
           {error ? <div className="error-text">{error}</div> : null}
           <div className="modal-actions">
             <button className="secondary-button" type="button" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </button>
-            <button className="primary-button" type="submit">
+            <button className="primary-button" type="submit" disabled={verifying}>
               <ShieldCheck size={18} />
-              Yetki Ver
+              {t("Yetki Ver")}
             </button>
           </div>
         </form>
       </section>
     </div>
   );
-}
-
-function isAuthorized(operatorNo, password) {
-  return operatorNo === "0000" && password === "0000";
 }

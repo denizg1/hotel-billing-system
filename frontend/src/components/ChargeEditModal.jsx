@@ -1,9 +1,11 @@
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useLanguage } from "../i18n.jsx";
 
 const serviceOptions = ["Spa", "Havuz", "Restoran", "Çamaşır", "Minibar", "Otopark"];
 
-export default function ChargeEditModal({ charge, onClose, onSave }) {
+export default function ChargeEditModal({ charge, currency = "TRY", onClose, onSave }) {
+  const { t } = useLanguage();
   const [form, setForm] = useState({
     serviceName: "Spa",
     description: "",
@@ -39,27 +41,27 @@ export default function ChargeEditModal({ charge, onClose, onSave }) {
     <div className="modal-backdrop">
       <section className="modal">
         <div className="panel-header">
-          <h2>Harcama Düzenle</h2>
-          <button className="icon-button" type="button" onClick={onClose} title="Kapat">
+          <h2>{t("Harcama Düzenle")}</h2>
+          <button className="icon-button" type="button" onClick={onClose} title={t("Kapat")}>
             <X size={18} />
           </button>
         </div>
         <form className="form-stack" onSubmit={submit}>
           <label>
-            Hizmet
+            {t("Hizmet")}
             <select
               value={form.serviceName}
               onChange={(event) => update("serviceName", event.target.value)}
             >
               {serviceOptions.map((service) => (
                 <option key={service} value={service}>
-                  {service}
+                  {t(service)}
                 </option>
               ))}
             </select>
           </label>
           <label>
-            Tutar
+            {t("Tutar")} ({currency})
             <input
               type="number"
               min="0.01"
@@ -70,7 +72,7 @@ export default function ChargeEditModal({ charge, onClose, onSave }) {
             />
           </label>
           <label>
-            Açıklama
+            {t("Açıklama")}
             <input
               value={form.description}
               onChange={(event) => update("description", event.target.value)}
@@ -78,10 +80,10 @@ export default function ChargeEditModal({ charge, onClose, onSave }) {
           </label>
           <div className="modal-actions">
             <button className="secondary-button" type="button" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </button>
             <button className="primary-button" type="submit">
-              Kaydet
+              {t("Kaydet")}
             </button>
           </div>
         </form>

@@ -7,6 +7,8 @@ import com.example.hotelbilling.dto.CheckInRequest;
 import com.example.hotelbilling.dto.CheckInResponse;
 import com.example.hotelbilling.dto.CheckoutRequest;
 import com.example.hotelbilling.dto.CheckoutResponse;
+import com.example.hotelbilling.dto.CreateOperatorRequest;
+import com.example.hotelbilling.dto.OperatorCredentials;
 import com.example.hotelbilling.dto.PreviousStayResponse;
 import com.example.hotelbilling.dto.RoomResponse;
 import com.example.hotelbilling.dto.StayListResponse;
@@ -14,6 +16,8 @@ import com.example.hotelbilling.dto.StaySummaryResponse;
 import com.example.hotelbilling.dto.UpdateChargeRequest;
 import com.example.hotelbilling.dto.UpdateStayRequest;
 import com.example.hotelbilling.service.HotelBillingService;
+import com.example.hotelbilling.service.ExchangeRateService;
+import com.example.hotelbilling.service.OperatorService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -32,9 +36,30 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 public class HotelBillingController {
     private final HotelBillingService hotelBillingService;
+    private final ExchangeRateService exchangeRateService;
+    private final OperatorService operatorService;
 
-    public HotelBillingController(HotelBillingService hotelBillingService) {
+    public HotelBillingController(HotelBillingService hotelBillingService, ExchangeRateService exchangeRateService, OperatorService operatorService) {
         this.hotelBillingService = hotelBillingService;
+        this.exchangeRateService = exchangeRateService;
+        this.operatorService = operatorService;
+    }
+
+    @PostMapping("/operators/verify")
+    public ResponseEntity<Void> verifyOperator(@Valid @RequestBody OperatorCredentials credentials) {
+        operatorService.verify(credentials.operatorNo(), credentials.password());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/operators")
+    public ResponseEntity<Void> createOperator(@Valid @RequestBody CreateOperatorRequest request) {
+        operatorService.create(request);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @GetMapping("/exchange-rates/{currency}")
+    public ExchangeRateService.RateQuote getExchangeRate(@PathVariable String currency) {
+        return exchangeRateService.getRate(currency);
     }
 
     @GetMapping("/rooms")
@@ -83,10 +108,9 @@ public class HotelBillingController {
     @DeleteMapping("/stays/{stayId}")
     public ResponseEntity<Void> deleteStay(
         @PathVariable Long stayId,
-        @RequestParam String operatorNo,
-        @RequestParam String password
+        @Valid @RequestBody OperatorCredentials credentials
     ) {
-        hotelBillingService.deleteStay(stayId, operatorNo, password);
+        hotelBillingService.deleteStay(stayId, credentials.operatorNo(), credentials.password());
         return ResponseEntity.noContent().build();
     }
 
@@ -106,10 +130,9 @@ public class HotelBillingController {
     @DeleteMapping("/charges/{chargeId}")
     public ResponseEntity<Void> deleteCharge(
         @PathVariable Long chargeId,
-        @RequestParam String operatorNo,
-        @RequestParam String password
+        @Valid @RequestBody OperatorCredentials credentials
     ) {
-        hotelBillingService.deleteCharge(chargeId, operatorNo, password);
+        hotelBillingService.deleteCharge(chargeId, credentials.operatorNo(), credentials.password());
         return ResponseEntity.noContent().build();
     }
 

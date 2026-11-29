@@ -16,6 +16,7 @@ public record PreviousStayResponse(
     BigDecimal roomAmount,
     BigDecimal serviceAmount,
     BigDecimal taxAmount,
-    BigDecimal totalAmount
+    BigDecimal totalAmount,
+    String currency
 ) {
 }

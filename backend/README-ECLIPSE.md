@@ -83,7 +83,7 @@ repository   JPA database erişimi
 service      İş kuralları
 controller   REST endpointler
 dto          API request/response modelleri
-config       CORS ayarı
+  config       CORS ve oda başlangıç verileri
 ```
 
 ## Ana İş Mantığı
@@ -110,6 +110,7 @@ PATCH /api/charges/{chargeId} -> hizmet adı, açıklama ve tutarı günceller
 DELETE /api/charges/{chargeId}-> yanlış girilen hizmet harcamasını siler
 GET /api/audit-logs?actionType=UPDATE -> düzeltme loglarını getirir
 GET /api/audit-logs?actionType=DELETE -> silme loglarını getirir
+```
 
 ## Frontend ile tek uygulama olarak çalıştırma
 
@@ -122,8 +123,9 @@ Maven package işlemi React uygulamasını otomatik olarak build eder ve `src/ma
 5. `Run As > Java Application` seç.
 6. Tarayıcıdan `http://localhost:8080` adresini aç.
 
-Frontend için ayrıca `npm run dev` çalıştırmak gerekmez.
-```
+Frontend için ayrıca `npm run dev` çalıştırmak gerekmez. React kodu değiştiğinde `clean package` işlemini yeniden çalıştırıp Java uygulamasını yeniden başlat; Eclipse tek başına React dosyalarını derlemez.
+
+Oda fiyatları PostgreSQL'de EUR olarak saklanır. Check-in sırasında TRY veya USD seçilirse güncel kurla çevrilir ve gecelik ücret konaklamaya kaydedilir. Checkout sırasında tekrar kur alınmaz. İlk geçişte mevcut TRY oda fiyatları bir kez EUR'ya çevrilir; eski konaklama kayıtları değişmez. Mevcut veritabanına `database/init.sql` dosyasını yeniden uygulama.
 
 Demo yetki bilgisi:
 

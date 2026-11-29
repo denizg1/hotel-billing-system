@@ -1,4 +1,5 @@
 import { Pencil, ReceiptText, Trash2, X } from "lucide-react";
+import { useLanguage } from "../i18n.jsx";
 
 export default function HistorySummaryModal({
   summary,
@@ -8,6 +9,7 @@ export default function HistorySummaryModal({
   onEditCharge,
   onDeleteCharge
 }) {
+  const { t, money } = useLanguage();
   if (!summary) return null;
 
   return (
@@ -15,17 +17,17 @@ export default function HistorySummaryModal({
       <section className="modal modal-wide">
         <div className="panel-header">
           <div>
-            <h2>Geçmiş Detay</h2>
-            <p>Checkout edilmiş konaklama ve harcama kalemleri</p>
+            <h2>{t("Geçmiş Detay")}</h2>
+            <p>{t("Checkout edilmiş konaklama ve harcama kalemleri")}</p>
           </div>
           <div className="row-actions">
-            <button className="icon-button" type="button" onClick={() => onEditStay(summary)} title="Konaklamayı düzenle">
+            <button className="icon-button" type="button" onClick={() => onEditStay(summary)} title={t("Konaklamayı düzenle")}>
               <Pencil size={16} />
             </button>
-            <button className="icon-button danger-icon" type="button" onClick={() => onDeleteStay(summary)} title="Konaklamayı sil">
+            <button className="icon-button danger-icon" type="button" onClick={() => onDeleteStay(summary)} title={t("Konaklamayı sil")}>
               <Trash2 size={16} />
             </button>
-            <button className="icon-button" type="button" onClick={onClose} title="Kapat">
+            <button className="icon-button" type="button" onClick={onClose} title={t("Kapat")}>
               <X size={18} />
             </button>
           </div>
@@ -33,47 +35,47 @@ export default function HistorySummaryModal({
 
         <div className="summary-grid">
           <div>
-            <small>Müşteri</small>
+            <small>{t("Müşteri")}</small>
             <strong>{summary.customerName}</strong>
           </div>
           <div>
-            <small>Oda</small>
+            <small>{t("Oda")}</small>
             <strong>{summary.roomNumber}</strong>
           </div>
           <div>
-            <small>Kart</small>
+            <small>{t("Kart")}</small>
             <strong>{summary.cardNumber}</strong>
           </div>
           <div>
-            <small>Gece</small>
+            <small>{t("Gece")}</small>
             <strong>{summary.nights}</strong>
           </div>
         </div>
 
         <div className="charge-table">
           <div className="charge-table-head">
-            <span>Kalem</span>
-            <span>Tutar</span>
+            <span>{t("Kalem")}</span>
+            <span>{t("Tutar")}</span>
             <span></span>
           </div>
           <div className="charge-row">
-            <span>Oda ücreti</span>
-            <b>{formatMoney(summary.roomAmount)} TL</b>
+            <span>{t("Oda ücreti")}</span>
+            <b>{money(summary.roomAmount, summary.currency)}</b>
             <span></span>
           </div>
           {summary.charges.map((charge) => (
             <div className="charge-row" key={charge.id}>
               <span>
-                {charge.serviceName}
+                {t(charge.serviceName)}
                 {charge.description ? <small>{charge.description}</small> : null}
               </span>
-              <b>{formatMoney(charge.amount)} TL</b>
+              <b>{money(charge.amount, summary.currency)}</b>
               <div className="row-actions">
                 <button
                   className="icon-button"
                   type="button"
                   onClick={() => onEditCharge(charge, summary.stayId)}
-                  title="Harcama düzenle"
+                  title={t("Harcama düzenle")}
                 >
                   <Pencil size={16} />
                 </button>
@@ -81,7 +83,7 @@ export default function HistorySummaryModal({
                   className="icon-button danger-icon"
                   type="button"
                   onClick={() => onDeleteCharge({ ...charge, stayId: summary.stayId })}
-                  title="Harcama sil"
+                  title={t("Harcama sil")}
                 >
                   <Trash2 size={16} />
                 </button>
@@ -91,21 +93,18 @@ export default function HistorySummaryModal({
         </div>
 
         <div className="total-box">
-          <span>Hizmetler</span>
-          <b>{formatMoney(summary.serviceAmount)} TL</b>
-          <span>Vergi</span>
-          <b>{formatMoney(summary.taxAmount)} TL</b>
-          <span>Toplam</span>
-          <strong>{formatMoney(summary.totalAmount)} TL</strong>
+          <span>{t("Hizmetler")}</span>
+          <b>{money(summary.serviceAmount, summary.currency)}</b>
+          <span>{t("Vergi")}</span>
+          <b>{money(summary.taxAmount, summary.currency)}</b>
+          <span>{t("Toplam")}</span>
+          <strong>{money(summary.totalAmount, summary.currency)}</strong>
+          <span>{t("Ödenen")}</span>
+          <b>{money(summary.paidAmount, summary.currency)}</b>
+          <span>{t("Bakiye farkı")}</span>
+          <b>{money(summary.balance, summary.currency)}</b>
         </div>
       </section>
     </div>
   );
-}
-
-function formatMoney(value) {
-  return Number(value ?? 0).toLocaleString("tr-TR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
 }

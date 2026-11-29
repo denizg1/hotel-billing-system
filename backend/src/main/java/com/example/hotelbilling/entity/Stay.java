@@ -39,6 +39,9 @@ public class Stay {
     @Column(name = "nightly_rate", nullable = false, precision = 10, scale = 2)
     private BigDecimal nightlyRate;
 
+    @Column(length = 3)
+    private String currency;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private StayStatus status = StayStatus.ACTIVE;
@@ -91,6 +94,14 @@ public class Stay {
 
     public void setNightlyRate(BigDecimal nightlyRate) {
         this.nightlyRate = nightlyRate;
+    }
+
+    public String getCurrency() {
+        return currency == null ? "TRY" : currency;
+    }
+
+    public void setCurrency(String currency) {
+        this.currency = currency;
     }
 
     public StayStatus getStatus() {

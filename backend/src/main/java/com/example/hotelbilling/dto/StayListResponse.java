@@ -11,6 +11,7 @@ public record StayListResponse(
     String cardNumber,
     String openedByOperatorNo,
     LocalDateTime checkIn,
-    BigDecimal currentTotal
+    BigDecimal currentTotal,
+    String currency
 ) {
 }

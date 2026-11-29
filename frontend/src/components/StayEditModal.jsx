@@ -1,7 +1,9 @@
 import { X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useLanguage } from "../i18n.jsx";
 
 export default function StayEditModal({ stay, rooms, onClose, onSave }) {
+  const { t } = useLanguage();
   const [form, setForm] = useState({
     customerName: "",
     phone: "",
@@ -44,14 +46,14 @@ export default function StayEditModal({ stay, rooms, onClose, onSave }) {
     <div className="modal-backdrop">
       <section className="modal">
         <div className="panel-header">
-          <h2>Konaklama Düzenle</h2>
-          <button className="icon-button" type="button" onClick={onClose} title="Kapat">
+          <h2>{t("Konaklama Düzenle")}</h2>
+          <button className="icon-button" type="button" onClick={onClose} title={t("Kapat")}>
             <X size={18} />
           </button>
         </div>
         <form className="form-stack" onSubmit={submit}>
           <label>
-            Müşteri
+            {t("Müşteri")}
             <input
               value={form.customerName}
               onChange={(event) => update("customerName", event.target.value)}
@@ -59,14 +61,14 @@ export default function StayEditModal({ stay, rooms, onClose, onSave }) {
             />
           </label>
           <label>
-            Telefon
+            {t("Telefon")}
             <input
               value={form.phone}
               onChange={(event) => update("phone", event.target.value)}
             />
           </label>
           <label>
-            Oda
+            {t("Oda")}
             <select
               value={form.roomNumber}
               onChange={(event) => update("roomNumber", event.target.value)}
@@ -74,17 +76,17 @@ export default function StayEditModal({ stay, rooms, onClose, onSave }) {
             >
               {selectableRooms.map((room) => (
                 <option key={room.id} value={room.roomNumber}>
-                  {room.roomNumber} - {statusLabel(room.status)}
+                  {room.roomNumber} - {statusLabel(room.status, t)}
                 </option>
               ))}
             </select>
           </label>
           <div className="modal-actions">
             <button className="secondary-button" type="button" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </button>
             <button className="primary-button" type="submit">
-              Kaydet
+              {t("Kaydet")}
             </button>
           </div>
         </form>
@@ -93,9 +95,9 @@ export default function StayEditModal({ stay, rooms, onClose, onSave }) {
   );
 }
 
-function statusLabel(status) {
-  if (status === "AVAILABLE") return "Müsait";
-  if (status === "OCCUPIED") return "Dolu";
-  if (status === "CLEANING") return "Temizlikte";
+function statusLabel(status, t) {
+  if (status === "AVAILABLE") return t("Müsait");
+  if (status === "OCCUPIED") return t("Dolu");
+  if (status === "CLEANING") return t("Temizlikte");
   return status;
 }

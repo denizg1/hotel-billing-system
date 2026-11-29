@@ -7,6 +7,7 @@ public record CheckInRequest(
     String phone,
     @NotBlank String roomNumber,
     @NotBlank String operatorNo,
-    @NotBlank String password
+    @NotBlank String password,
+    String currency
 ) {
 }

@@ -6,6 +6,7 @@ public record RoomResponse(
     Long id,
     String roomNumber,
     BigDecimal dailyPrice,
-    String status
+    String status,
+    String currency
 ) {
 }

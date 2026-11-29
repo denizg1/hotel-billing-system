@@ -1,10 +1,12 @@
 import { CreditCard } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../services/api.js";
+import { useLanguage } from "../i18n.jsx";
 
 const serviceOptions = ["Spa", "Havuz", "Restoran", "Çamaşır", "Minibar", "Otopark"];
 
-export default function ChargeForm({ activeStays, onCreated, onMessage }) {
+export default function ChargeForm({ activeStays, draftCurrency, onCreated, onMessage }) {
+  const { language, t } = useLanguage();
   const [form, setForm] = useState({
     cardNumber: "",
     serviceName: "Spa",
@@ -14,6 +16,7 @@ export default function ChargeForm({ activeStays, onCreated, onMessage }) {
     password: ""
   });
   const [saving, setSaving] = useState(false);
+  const selectedStay = activeStays.find((stay) => stay.cardNumber === form.cardNumber);
 
   useEffect(() => {
     const selectedExists = activeStays.some((stay) => stay.cardNumber === form.cardNumber);
@@ -29,7 +32,7 @@ export default function ChargeForm({ activeStays, onCreated, onMessage }) {
   async function submit(event) {
     event.preventDefault();
     if (!form.cardNumber) {
-      onMessage("Harcama eklemek için aktif kart seç");
+      onMessage(t("Harcama eklemek için aktif kart seç"));
       return;
     }
 
@@ -46,7 +49,7 @@ export default function ChargeForm({ activeStays, onCreated, onMessage }) {
         operatorNo: "",
         password: ""
       }));
-      onMessage(`${created.serviceName} harcaması eklendi`);
+      onMessage(language === "en" ? `${t(created.serviceName)} charge added` : `${created.serviceName} harcaması eklendi`);
       onCreated();
     } catch (error) {
       onMessage(error.message);
@@ -59,39 +62,39 @@ export default function ChargeForm({ activeStays, onCreated, onMessage }) {
   return (
     <section className="panel">
       <div className="panel-header">
-        <h2>Kart Okutma</h2>
+        <h2>{t("Kart Okutma")}</h2>
       </div>
       <form className="form-stack" onSubmit={submit}>
         <label>
-          Aktif Kart
+          {t("Aktif Kart")}
           <select
             value={form.cardNumber}
             onChange={(event) => update("cardNumber", event.target.value)}
             required
           >
-            <option value="">Kart seç</option>
+            <option value="">{t("Kart seç")}</option>
             {activeStays.map((stay) => (
               <option key={stay.stayId} value={stay.cardNumber}>
-                {stay.cardNumber} - Oda {stay.roomNumber} - {stay.customerName}
+                {stay.cardNumber} - {t("Oda")} {stay.roomNumber} - {stay.customerName}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Hizmet
+          {t("Hizmet")}
           <select
             value={form.serviceName}
             onChange={(event) => update("serviceName", event.target.value)}
           >
             {serviceOptions.map((service) => (
               <option key={service} value={service}>
-                {service}
+                {t(service)}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Tutar
+          {t("Tutar")} ({selectedStay?.currency ?? draftCurrency})
           <input
             type="number"
             min="0.01"
@@ -103,35 +106,35 @@ export default function ChargeForm({ activeStays, onCreated, onMessage }) {
           />
         </label>
         <label>
-          Açıklama
+          {t("Açıklama")}
           <input
             value={form.description}
             onChange={(event) => update("description", event.target.value)}
-            placeholder="Masaj paketi, akşam yemeği..."
+            placeholder={t("Masaj paketi, akşam yemeği...")}
           />
         </label>
         <label>
-          Yetkili No
+          {t("Yetkili No")}
           <input
             value={form.operatorNo}
             onChange={(event) => update("operatorNo", event.target.value)}
-            placeholder="Yetkili no: 0000"
+            placeholder={t("Yetkili no: 0000")}
             required
           />
         </label>
         <label>
-          Şifre
+          {t("Şifre")}
           <input
             type="password"
             value={form.password}
             onChange={(event) => update("password", event.target.value)}
-            placeholder="Şifre: 0000"
+            placeholder={t("Şifre: 0000")}
             required
           />
         </label>
         <button className="primary-button" type="submit" disabled={saving}>
           <CreditCard size={18} />
-          {saving ? "Ekleniyor" : "Harcama Ekle"}
+          {saving ? t("Ekleniyor") : t("Harcama Ekle")}
         </button>
       </form>
     </section>

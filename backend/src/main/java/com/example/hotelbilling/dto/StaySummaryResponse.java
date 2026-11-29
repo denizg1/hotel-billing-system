@@ -17,6 +17,9 @@ public record StaySummaryResponse(
     BigDecimal serviceAmount,
     BigDecimal taxAmount,
     BigDecimal totalAmount,
-    List<ChargeResponse> charges
+    List<ChargeResponse> charges,
+    String currency,
+    BigDecimal paidAmount,
+    BigDecimal balance
 ) {
 }

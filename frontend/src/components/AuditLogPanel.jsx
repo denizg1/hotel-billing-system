@@ -1,6 +1,8 @@
 import { ClipboardList, X } from "lucide-react";
+import { useLanguage } from "../i18n.jsx";
 
 export default function AuditLogPanel({ title, logs, loading, onClose }) {
+  const { t, date } = useLanguage();
   return (
     <section className="panel audit-panel">
       <div className="panel-header">
@@ -8,16 +10,16 @@ export default function AuditLogPanel({ title, logs, loading, onClose }) {
         <div className="panel-header-actions">
           <ClipboardList size={20} />
           {onClose ? (
-            <button className="icon-button" type="button" onClick={onClose} title="Kapat">
+            <button className="icon-button" type="button" onClick={onClose} title={t("Kapat")}>
               <X size={18} />
             </button>
           ) : null}
         </div>
       </div>
       {loading ? (
-        <div className="empty-state">Loglar yükleniyor</div>
+        <div className="empty-state">{t("Loglar yükleniyor")}</div>
       ) : logs.length === 0 ? (
-        <div className="empty-state">Kayıt yok</div>
+        <div className="empty-state">{t("Kayıt yok")}</div>
       ) : (
         <div className="audit-list">
           {logs.map((log) => (
@@ -25,26 +27,14 @@ export default function AuditLogPanel({ title, logs, loading, onClose }) {
               <span>
                 <strong>{log.message}</strong>
                 <small>
-                  {formatDate(log.createdAt)} · Yetkili {log.operatorNo}
+                  {date(log.createdAt)} · {t("Yetkili")} {log.operatorNo}
                 </small>
               </span>
-              <b>{log.roomNumber ? `Oda ${log.roomNumber}` : log.targetType}</b>
+              <b>{log.roomNumber ? `${t("Oda")} ${log.roomNumber}` : log.targetType}</b>
             </article>
           ))}
         </div>
       )}
     </section>
   );
-}
-
-function formatDate(value) {
-  if (!value) return "-";
-  return new Intl.DateTimeFormat("tr-TR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit"
-  }).format(new Date(value));
 }

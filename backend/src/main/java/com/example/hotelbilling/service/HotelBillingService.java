@@ -48,8 +48,6 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class HotelBillingService {
     private static final BigDecimal TAX_RATE = BigDecimal.ZERO;
-    private static final String DEMO_OPERATOR_NO = "0000";
-    private static final String DEMO_PASSWORD = "0000";
     private static final LocalTime CHECKOUT_EXTRA_NIGHT_TIME = LocalTime.of(16, 0);
 
     private final AuditLogRepository auditLogRepository;
@@ -60,6 +58,8 @@ public class HotelBillingService {
     private final ChargeRepository chargeRepository;
     private final InvoiceRepository invoiceRepository;
     private final PaymentRepository paymentRepository;
+    private final ExchangeRateService exchangeRateService;
+    private final OperatorService operatorService;
 
     public HotelBillingService(
         AuditLogRepository auditLogRepository,
@@ -69,7 +69,9 @@ public class HotelBillingService {
         RoomCardRepository roomCardRepository,
         ChargeRepository chargeRepository,
         InvoiceRepository invoiceRepository,
-        PaymentRepository paymentRepository
+        PaymentRepository paymentRepository,
+        ExchangeRateService exchangeRateService,
+        OperatorService operatorService
     ) {
         this.auditLogRepository = auditLogRepository;
         this.customerRepository = customerRepository;
@@ -79,6 +81,8 @@ public class HotelBillingService {
         this.chargeRepository = chargeRepository;
         this.invoiceRepository = invoiceRepository;
         this.paymentRepository = paymentRepository;
+        this.exchangeRateService = exchangeRateService;
+        this.operatorService = operatorService;
     }
 
     @Transactional(readOnly = true)
@@ -88,7 +92,8 @@ public class HotelBillingService {
                 room.getId(),
                 room.getRoomNumber(),
                 money(room.getDailyPrice()),
-                room.getStatus().name()
+                room.getStatus().name(),
+                "EUR"
             ))
             .toList();
     }
@@ -106,7 +111,8 @@ public class HotelBillingService {
                     summary.cardNumber(),
                     operatorLabel(openedByOperatorNo(stay)),
                     stay.getCheckIn(),
-                    summary.totalAmount()
+                    summary.totalAmount(),
+                    stay.getCurrency()
                 );
             })
             .toList();
@@ -130,7 +136,8 @@ public class HotelBillingService {
                     summary.roomAmount(),
                     summary.serviceAmount(),
                     summary.taxAmount(),
-                    summary.totalAmount()
+                    summary.totalAmount(),
+                    stay.getCurrency()
                 );
             })
             .toList();
@@ -152,7 +159,12 @@ public class HotelBillingService {
         Stay stay = new Stay();
         stay.setCustomer(customer);
         stay.setRoom(room);
-        stay.setNightlyRate(room.getDailyPrice());
+        String currency = request.currency() == null ? "EUR" : request.currency();
+        if (!List.of("TRY", "EUR", "USD").contains(currency)) {
+            throw badRequest("Geçersiz para birimi");
+        }
+        stay.setCurrency(currency);
+        stay.setNightlyRate(money(room.getDailyPrice().multiply(exchangeRateService.getRate(currency).rate())));
         stay.setStatus(StayStatus.ACTIVE);
         stay.setCheckIn(LocalDateTime.now());
         stay.setOpenedByOperatorNo(request.operatorNo());
@@ -213,7 +225,7 @@ public class HotelBillingService {
             request.operatorNo(),
             "Yetkili " + request.operatorNo() + " oda " + stay.getRoom().getRoomNumber()
                 + " için " + request.serviceName() + " harcaması ekledi: "
-                + money(request.amount()) + " TL"
+                + money(request.amount()) + " " + stay.getCurrency()
         );
 
         return toChargeResponse(charge);
@@ -380,7 +392,7 @@ public class HotelBillingService {
             stay.getCustomer().getFullName(),
             request.operatorNo(),
             "Yetkili " + request.operatorNo() + " oda " + stay.getRoom().getRoomNumber()
-                + " için checkout yaptı. Toplam: " + invoice.getTotalAmount() + " TL"
+                + " için checkout yaptı. Toplam: " + invoice.getTotalAmount() + " " + stay.getCurrency()
         );
 
         return new CheckoutResponse(
@@ -393,7 +405,8 @@ public class HotelBillingService {
             invoice.getTaxAmount(),
             invoice.getTotalAmount(),
             method.name(),
-            invoice.getCreatedAt()
+            invoice.getCreatedAt(),
+            stay.getCurrency()
         );
     }
 
@@ -401,8 +414,11 @@ public class HotelBillingService {
     public RoomResponse markRoomAvailable(Long roomId) {
         Room room = roomRepository.findById(roomId)
             .orElseThrow(() -> notFound("Oda bulunamadı"));
+        if (room.getStatus() != RoomStatus.CLEANING) {
+            throw badRequest("Yalnızca temizlikteki oda müsait yapılabilir");
+        }
         room.setStatus(RoomStatus.AVAILABLE);
-        return new RoomResponse(room.getId(), room.getRoomNumber(), room.getDailyPrice(), room.getStatus().name());
+        return new RoomResponse(room.getId(), room.getRoomNumber(), room.getDailyPrice(), room.getStatus().name(), "EUR");
     }
 
     private void changeStayRoom(Stay stay, String roomNumber) {
@@ -418,8 +434,10 @@ public class HotelBillingService {
             throw badRequest("Yeni oda şu anda müsait değil");
         }
 
+        BigDecimal newRate = stay.getNightlyRate().multiply(newRoom.getDailyPrice())
+            .divide(oldRoom.getDailyPrice(), 2, RoundingMode.HALF_UP);
         stay.setRoom(newRoom);
-        stay.setNightlyRate(newRoom.getDailyPrice());
+        stay.setNightlyRate(money(newRate));
 
         if (stay.getStatus() == StayStatus.ACTIVE) {
             oldRoom.setStatus(RoomStatus.AVAILABLE);
@@ -474,9 +492,6 @@ public class HotelBillingService {
             invoice.setServiceAmount(summary.serviceAmount());
             invoice.setTaxAmount(summary.taxAmount());
             invoice.setTotalAmount(summary.totalAmount());
-            paymentRepository.findByInvoiceId(invoice.getId()).forEach(payment ->
-                payment.setAmount(summary.totalAmount())
-            );
         });
     }
 
@@ -522,6 +537,13 @@ public class HotelBillingService {
         BigDecimal subtotal = roomAmount.add(serviceAmount);
         BigDecimal taxAmount = money(subtotal.multiply(TAX_RATE));
         BigDecimal totalAmount = money(subtotal.add(taxAmount));
+        BigDecimal paidAmount = stay.getStatus() == StayStatus.CHECKED_OUT
+            ? money(invoiceRepository.findByStayId(stay.getId())
+                .map(invoice -> paymentRepository.findByInvoiceId(invoice.getId()).stream()
+                    .map(Payment::getAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add))
+                .orElse(BigDecimal.ZERO))
+            : null;
         String cardNumber = roomCardRepository.findFirstByStayIdAndActiveTrue(stay.getId())
             .or(() -> roomCardRepository.findFirstByStayIdOrderByIssuedAtDesc(stay.getId()))
             .map(RoomCard::getCardNumber)
@@ -540,7 +562,10 @@ public class HotelBillingService {
             serviceAmount,
             taxAmount,
             totalAmount,
-            charges
+            charges,
+            stay.getCurrency(),
+            paidAmount,
+            paidAmount == null ? null : money(totalAmount.subtract(paidAmount))
         );
     }
 
@@ -572,9 +597,7 @@ public class HotelBillingService {
     }
 
     private void validateOperator(String operatorNo, String password) {
-        if (!DEMO_OPERATOR_NO.equals(operatorNo) || !DEMO_PASSWORD.equals(password)) {
-            throw badRequest("Yetkili no veya şifre hatalı");
-        }
+        operatorService.verify(operatorNo, password);
     }
 
     private String operatorLabel(String operatorNo) {
@@ -621,7 +644,7 @@ public class HotelBillingService {
     private String chargeSnapshot(Charge charge) {
         return "Oda " + charge.getStay().getRoom().getRoomNumber()
             + ", " + charge.getServiceName()
-            + ", tutar " + money(charge.getAmount()) + " TL"
+            + ", tutar " + money(charge.getAmount()) + " " + charge.getStay().getCurrency()
             + (charge.getDescription() == null || charge.getDescription().isBlank()
                 ? ""
                 : ", açıklama " + charge.getDescription());

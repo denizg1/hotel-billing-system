@@ -13,14 +13,18 @@ async function request(path, options = {}) {
   const data = text ? JSON.parse(text) : null;
 
   if (!response.ok) {
-    throw new Error(data?.message ?? `${data?.error ?? "İşlem tamamlanamadı"} (${response.status})`);
+    const error = new Error(data?.message ?? `${data?.error ?? "İşlem tamamlanamadı"} (${response.status})`);
+    error.status = response.status;
+    throw error;
   }
 
   return data;
 }
 
 export const api = {
+  verifyOperator: (credentials) => request("/operators/verify", { method: "POST", body: JSON.stringify(credentials) }),
   getRooms: () => request("/rooms"),
+  getExchangeRate: (currency) => request(`/exchange-rates/${encodeURIComponent(currency)}`),
   getActiveStays: () => request("/stays/active"),
   getPreviousStays: () => request("/stays/previous"),
   getStaySummary: (stayId) => request(`/stays/${stayId}/summary`),
@@ -31,8 +35,9 @@ export const api = {
       body: JSON.stringify(payload)
     }),
   deleteStay: (stayId, credentials) =>
-    request(`/stays/${stayId}?${credentialQuery(credentials)}`, {
-      method: "DELETE"
+    request(`/stays/${stayId}`, {
+      method: "DELETE",
+      body: JSON.stringify(credentials)
     }),
   updateCharge: (chargeId, payload) =>
     request(`/charges/${chargeId}`, {
@@ -40,8 +45,9 @@ export const api = {
       body: JSON.stringify(payload)
     }),
   deleteCharge: (chargeId, credentials) =>
-    request(`/charges/${chargeId}?${credentialQuery(credentials)}`, {
-      method: "DELETE"
+    request(`/charges/${chargeId}`, {
+      method: "DELETE",
+      body: JSON.stringify(credentials)
     }),
   checkIn: (payload) =>
     request("/check-in", {
@@ -63,11 +69,3 @@ export const api = {
       method: "POST"
     })
 };
-
-function credentialQuery(credentials) {
-  const params = new URLSearchParams({
-    operatorNo: credentials?.operatorNo ?? "",
-    password: credentials?.password ?? ""
-  });
-  return params.toString();
-}

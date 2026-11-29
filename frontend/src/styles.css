@@ -58,6 +58,28 @@ button {
   gap: 10px;
 }
 
+.language-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  border: 1px solid #cfd8d5;
+  border-radius: 6px;
+  padding: 3px;
+  background: #fff;
+}
+
+.language-switch button {
+  border: 0;
+  border-radius: 4px;
+  padding: 7px 10px;
+  color: #374151;
+  background: transparent;
+}
+
+.language-switch button.active {
+  color: #fff;
+  background: #0f766e;
+}
+
 .status-pill {
   flex: 0 0 auto;
   border: 1px solid #cfd8d5;
@@ -719,7 +741,7 @@ select:focus {
   .topbar-actions {
     width: 100%;
     align-items: stretch;
-    flex-direction: column;
+    flex-wrap: wrap;
   }
 
   .dashboard-grid,
