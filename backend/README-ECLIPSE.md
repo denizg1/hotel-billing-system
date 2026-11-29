@@ -110,6 +110,19 @@ PATCH /api/charges/{chargeId} -> hizmet adı, açıklama ve tutarı günceller
 DELETE /api/charges/{chargeId}-> yanlış girilen hizmet harcamasını siler
 GET /api/audit-logs?actionType=UPDATE -> düzeltme loglarını getirir
 GET /api/audit-logs?actionType=DELETE -> silme loglarını getirir
+
+## Frontend ile tek uygulama olarak çalıştırma
+
+Maven package işlemi React uygulamasını otomatik olarak build eder ve `src/main/resources/static` klasörüne yerleştirir.
+
+1. Eclipse'te projeye sağ tıkla.
+2. `Run As > Maven build...` seç.
+3. Goals alanına `clean package` yazıp `Run` düğmesine bas.
+4. İşlem tamamlanınca `HotelBillingApplication.java` dosyasını aç.
+5. `Run As > Java Application` seç.
+6. Tarayıcıdan `http://localhost:8080` adresini aç.
+
+Frontend için ayrıca `npm run dev` çalıştırmak gerekmez.
 ```
 
 Demo yetki bilgisi:

@@ -68,6 +68,19 @@ UI adresi:
 http://localhost:5173
 ```
 
+Bu geliştirme modudur. Normal kullanımda ayrıca frontend başlatmak gerekmez. Maven paketleme sırasında frontend otomatik build edilir ve Spring Boot içine eklenir:
+
+```bash
+cd backend
+mvn clean package
+```
+
+Ardından Eclipse'te `HotelBillingApplication.java` dosyasını `Run As > Java Application` ile çalıştırıp aşağıdaki adresi aç:
+
+```text
+http://localhost:8080
+```
+
 API adresi:
 
 ```text
