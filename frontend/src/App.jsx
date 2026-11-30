@@ -16,7 +16,7 @@ import { api } from "./services/api.js";
 import { useLanguage } from "./i18n.jsx";
 
 export default function App() {
-  const { language, setLanguage, t, money } = useLanguage();
+  const { language, setLanguage, t, money, errorMessage } = useLanguage();
   const [rooms, setRooms] = useState([]);
   const [stays, setStays] = useState([]);
   const [previousStays, setPreviousStays] = useState([]);
@@ -67,10 +67,10 @@ export default function App() {
       const failedRequest = [roomResult, stayResult, previousStayResult]
         .find((result) => result.status === "rejected");
       if (failedRequest) {
-        setMessage(failedRequest.reason?.message ?? t("Bazı veriler yüklenemedi"));
+        setMessage(errorMessage(failedRequest.reason));
       }
     } catch (error) {
-      setMessage(error.message);
+      setMessage(errorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -81,7 +81,7 @@ export default function App() {
     try {
       setSummary(await api.getStaySummary(stayId));
     } catch (error) {
-      setMessage(error.message);
+      setMessage(errorMessage(error));
     }
   }
 
@@ -93,7 +93,7 @@ export default function App() {
       setMessage(language === "en" ? `Invoice #${invoice.invoiceId} created: ${money(invoice.totalAmount, invoice.currency)}` : `Fatura #${invoice.invoiceId} oluşturuldu: ${money(invoice.totalAmount, invoice.currency)}`);
       await loadDashboard(null);
     } catch (error) {
-      setMessage(error.message);
+      setMessage(errorMessage(error));
     } finally {
       setCheckingOut(false);
     }
@@ -113,7 +113,7 @@ export default function App() {
       }
       await refreshAuditLogs();
     } catch (error) {
-      setMessage(error.message);
+      setMessage(errorMessage(error));
     }
   }
 
@@ -127,7 +127,7 @@ export default function App() {
       await loadDashboard(selectedStayId === stay.stayId ? null : selectedStayId);
       await refreshAuditLogs();
     } catch (error) {
-      setMessage(error.message);
+      setMessage(errorMessage(error));
     }
   }
 
@@ -179,7 +179,7 @@ export default function App() {
       }
       await refreshAuditLogs();
     } catch (error) {
-      setMessage(error.message);
+      setMessage(errorMessage(error));
     }
   }
 
@@ -193,7 +193,7 @@ export default function App() {
       }
       await refreshAuditLogs();
     } catch (error) {
-      setMessage(error.message);
+      setMessage(errorMessage(error));
     }
   }
 
@@ -201,7 +201,7 @@ export default function App() {
     try {
       setHistorySummary(await api.getStaySummary(stay.stayId));
     } catch (error) {
-      setMessage(error.message);
+      setMessage(errorMessage(error));
     }
   }
 
@@ -215,7 +215,7 @@ export default function App() {
     try {
       setAuditLogs(await api.getAuditLogs(mode));
     } catch (error) {
-      setMessage(error.message);
+      setMessage(errorMessage(error));
     } finally {
       setAuditLoading(false);
     }
@@ -262,8 +262,8 @@ export default function App() {
             {loading
               ? t("Yükleniyor")
               : view === "active"
-                ? `${stays.length} ${t("aktif konaklama")}`
-                : `${previousStays.length} ${t("geçmiş konaklama")}`}
+                ? `${stays.length} ${language === "en" && stays.length === 1 ? "active stay" : t("aktif konaklama")}`
+                : `${previousStays.length} ${language === "en" && previousStays.length === 1 ? "past stay" : t("geçmiş konaklama")}`}
           </div>
         </div>
       </header>

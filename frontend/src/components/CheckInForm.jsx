@@ -4,7 +4,7 @@ import { api } from "../services/api.js";
 import { useLanguage } from "../i18n.jsx";
 
 export default function CheckInForm({ rooms, currency, onCreated, onMessage, onCurrencyChange }) {
-  const { language, t, money } = useLanguage();
+  const { language, t, money, errorMessage } = useLanguage();
   const availableRooms = useMemo(
     () => rooms.filter((room) => room.status === "AVAILABLE"),
     [rooms]
@@ -50,7 +50,7 @@ export default function CheckInForm({ rooms, currency, onCreated, onMessage, onC
       onMessage(language === "en" ? `${created.cardNumber} assigned to ${created.customerName}` : `${created.customerName} için ${created.cardNumber} atandı`);
       onCreated(created.stayId);
     } catch (error) {
-      onMessage(error.message);
+      onMessage(errorMessage(error));
     } finally {
       setSaving(false);
     }

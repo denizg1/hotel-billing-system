@@ -4,7 +4,7 @@ import { api } from "../services/api.js";
 import { useLanguage } from "../i18n.jsx";
 
 export default function RoomStatusPanel({ rooms, onChanged, onMessage }) {
-  const { language, t } = useLanguage();
+  const { language, t, errorMessage } = useLanguage();
   const floors = useMemo(() => {
     const grouped = new Map();
     rooms.forEach((room) => {
@@ -28,7 +28,7 @@ export default function RoomStatusPanel({ rooms, onChanged, onMessage }) {
       onMessage(language === "en" ? `Room ${room.roomNumber} marked available` : `Oda ${room.roomNumber} müsait olarak işaretlendi`);
       onChanged();
     } catch (error) {
-      onMessage(error.message);
+      onMessage(errorMessage(error));
     }
   }
 

@@ -4,7 +4,7 @@ import { useLanguage } from "../i18n.jsx";
 import { api } from "../services/api.js";
 
 export default function AuthorizationModal({ request, onClose, onAuthorize }) {
-  const { t } = useLanguage();
+  const { t, errorMessage } = useLanguage();
   const [operatorNo, setOperatorNo] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -31,7 +31,7 @@ export default function AuthorizationModal({ request, onClose, onAuthorize }) {
       setError("");
       onAuthorize(credentials);
     } catch (verificationError) {
-      setError(verificationError.message);
+      setError(errorMessage(verificationError));
       setPassword("");
     } finally {
       setVerifying(false);

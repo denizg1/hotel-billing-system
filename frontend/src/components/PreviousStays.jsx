@@ -2,7 +2,7 @@ import { History, Info, Pencil, ReceiptText, RefreshCw, Trash2 } from "lucide-re
 import { useLanguage } from "../i18n.jsx";
 
 export default function PreviousStays({ stays, onRefresh, onOpen, onInfo, onEdit, onDelete }) {
-  const { t, money, date } = useLanguage();
+  const { language, t, money, date } = useLanguage();
   return (
     <section className="panel previous-stays">
       <div className="panel-header">
@@ -23,7 +23,7 @@ export default function PreviousStays({ stays, onRefresh, onOpen, onInfo, onEdit
                 <small>{stay.cardNumber} · {date(stay.checkIn)} - {date(stay.checkOut)}</small>
               </span>
               <span>
-                <small>{stay.nights} {t("gece")}</small>
+                <small>{stay.nights} {language === "en" && stay.nights !== 1 ? "nights" : t("gece")}</small>
                 <b>{money(stay.totalAmount, stay.currency)}</b>
               </span>
               <div className="row-actions">

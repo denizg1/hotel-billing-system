@@ -2,8 +2,8 @@ import React from "react";
 import { useLanguage } from "../i18n.jsx";
 
 function ErrorFallback({ error }) {
-  const { t } = useLanguage();
-  return <main className="app-shell"><section className="panel"><div className="panel-header"><h2>{t("UI yüklenemedi")}</h2></div><p className="error-text">{error.message}</p></section></main>;
+  const { t, errorMessage } = useLanguage();
+  return <main className="app-shell"><section className="panel"><div className="panel-header"><h2>{t("UI yüklenemedi")}</h2></div><p className="error-text">{errorMessage(error)}</p></section></main>;
 }
 
 export default class ErrorBoundary extends React.Component {

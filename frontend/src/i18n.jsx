@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { localizeAuditMessage, localizeError } from "./localization.js";
 
 const English = {
   "Konaklama bazlı kart okutma ve checkout yönetimi": "Stay-based card charges and checkout management",
@@ -59,7 +60,9 @@ export function LanguageProvider({ children }) {
   const t = (key) => language === "en" ? (English[key] ?? key) : key;
   const money = (value, currency = "TRY") => new Intl.NumberFormat(language === "en" ? "en-US" : "tr-TR", { style: "currency", currency: currency || "TRY" }).format(Number(value ?? 0));
   const date = (value) => value ? new Intl.DateTimeFormat(language === "en" ? "en-GB" : "tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date(value)) : "-";
-  return <LanguageContext.Provider value={{ language, setLanguage, t, money, date }}>{children}</LanguageContext.Provider>;
+  const errorMessage = (error) => localizeError(error, language);
+  const auditMessage = (log) => localizeAuditMessage(log, language);
+  return <LanguageContext.Provider value={{ language, setLanguage, t, money, date, errorMessage, auditMessage }}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {

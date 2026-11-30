@@ -2,7 +2,7 @@ import { ClipboardList, X } from "lucide-react";
 import { useLanguage } from "../i18n.jsx";
 
 export default function AuditLogPanel({ title, logs, loading, onClose }) {
-  const { t, date } = useLanguage();
+  const { t, date, auditMessage } = useLanguage();
   return (
     <section className="panel audit-panel">
       <div className="panel-header">
@@ -25,7 +25,7 @@ export default function AuditLogPanel({ title, logs, loading, onClose }) {
           {logs.map((log) => (
             <article className="audit-row" key={log.id}>
               <span>
-                <strong>{log.message}</strong>
+                <strong>{auditMessage(log)}</strong>
                 <small>
                   {date(log.createdAt)} · {t("Yetkili")} {log.operatorNo}
                 </small>

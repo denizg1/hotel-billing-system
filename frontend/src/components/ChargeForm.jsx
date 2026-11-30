@@ -6,7 +6,7 @@ import { useLanguage } from "../i18n.jsx";
 const serviceOptions = ["Spa", "Havuz", "Restoran", "Çamaşır", "Minibar", "Otopark"];
 
 export default function ChargeForm({ activeStays, draftCurrency, onCreated, onMessage }) {
-  const { language, t } = useLanguage();
+  const { language, t, errorMessage } = useLanguage();
   const [form, setForm] = useState({
     cardNumber: "",
     serviceName: "Spa",
@@ -52,7 +52,7 @@ export default function ChargeForm({ activeStays, draftCurrency, onCreated, onMe
       onMessage(language === "en" ? `${t(created.serviceName)} charge added` : `${created.serviceName} harcaması eklendi`);
       onCreated();
     } catch (error) {
-      onMessage(error.message);
+      onMessage(errorMessage(error));
     } finally {
       setForm((current) => ({ ...current, operatorNo: "", password: "" }));
       setSaving(false);
